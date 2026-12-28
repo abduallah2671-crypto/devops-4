@@ -1,0 +1,6 @@
+.git
+config.env
+k8s
+monitoring
+scripts
+__pycache__
