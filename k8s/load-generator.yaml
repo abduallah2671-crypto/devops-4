@@ -1,0 +1,20 @@
+# Start: kubectl apply -f k8s/load-generator.yaml
+# Stop:  kubectl delete -f k8s/load-generator.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: load-generator
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: load
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - |
+          for i in 1 2 3 4; do
+            while true; do wget -q -O /dev/null http://web/; sleep 0.01; done &
+          done
+          wait
