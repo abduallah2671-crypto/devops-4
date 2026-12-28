@@ -1,0 +1,51 @@
+global:
+  scrape_interval: 15s
+  # Must exceed the largest injected delay (5s), or the probe times out.
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: ['MASTER_PRIVATE_IP:9100']
+        labels:
+          machine: master
+      - targets: ['WORKER_PRIVATE_IP:9100']
+        labels:
+          machine: worker
+
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://MASTER_PRIVATE_IP:30080/']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: blackbox-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ['MASTER_PRIVATE_IP:30432']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
